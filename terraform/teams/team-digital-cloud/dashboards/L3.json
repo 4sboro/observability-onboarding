@@ -1,0 +1,86 @@
+{
+  "description": "Infrastructure health and saturation per service. Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Digital Cloud \u00b7 L3 Infra",
+  "widgets": [
+    {
+      "definition": {
+        "layout_type": "ordered",
+        "title": "my-ecs-cluster (dev)",
+        "type": "group",
+        "widgets": [
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "CPU reserved %",
+                      "formula": "cpu"
+                    },
+                    {
+                      "alias": "memory reserved %",
+                      "formula": "memory"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "cpu",
+                      "query": "avg:aws.ecs.cpureservation{clustername:my-ecs-cluster}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "memory",
+                      "query": "avg:aws.ecs.memory_reservation{clustername:my-ecs-cluster}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "ECS cluster cluster/my-ecs-cluster: Cluster CPU and memory reservation",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "CPU %",
+                      "formula": "cpu"
+                    },
+                    {
+                      "alias": "memory %",
+                      "formula": "memory"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "cpu",
+                      "query": "avg:aws.ecs.cpuutilization{clustername:my-ecs-cluster}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "memory",
+                      "query": "avg:aws.ecs.memory_utilization{clustername:my-ecs-cluster}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "ECS cluster cluster/my-ecs-cluster: Cluster CPU and memory utilization",
+              "type": "timeseries"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
