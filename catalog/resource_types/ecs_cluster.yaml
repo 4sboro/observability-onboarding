@@ -1,0 +1,70 @@
+id: ecs_cluster
+name: ECS cluster
+aws_type: AWS::ECS::Cluster
+cfn_type: AWS::ECS::Cluster
+arn_from_physical: "arn:aws:ecs:{region}:{account_id}:cluster/{physical_id}"
+arn_pattern: '^arn:aws[a-z-]*:ecs:[a-z0-9-]+:\d{12}:cluster/(?P<cluster>[^/]+)$'
+created_by: [create-api, setup-api]
+datadog:
+  namespace: aws.ecs
+  instance_filter: "clustername:{cluster}"
+  evaluation_delay: 900
+alerts:
+  - id: ECSCL-TICKET-001
+    name: CPU reservation high
+    summary: Cluster CPU reservation above 85% for 30 minutes; new tasks may fail to place
+    layer: L3
+    priority: P3
+    signal: saturation
+    time_aggregation: avg
+    window: 30m
+    expression: "avg:aws.ecs.cpureservation{$filter}"
+    comparator: ">"
+    threshold: 85
+    recovery_threshold: 75
+    default_on: true
+  - id: ECSCL-TICKET-002
+    name: Memory reservation high
+    summary: Cluster memory reservation above 85% for 30 minutes; new tasks may fail to place
+    layer: L3
+    priority: P3
+    signal: saturation
+    time_aggregation: avg
+    window: 30m
+    expression: "avg:aws.ecs.memory_reservation{$filter}"
+    comparator: ">"
+    threshold: 85
+    recovery_threshold: 75
+    default_on: true
+  - id: ECSCL-TICKET-003
+    name: CPU utilization high
+    summary: Cluster CPU utilization above 80% for 30 minutes
+    layer: L3
+    priority: P3
+    signal: saturation
+    time_aggregation: avg
+    window: 30m
+    expression: "avg:aws.ecs.cpuutilization{$filter}"
+    comparator: ">"
+    threshold: 80
+    recovery_threshold: 70
+    default_on: true
+panels:
+  - id: ECSCL-PANEL-001
+    layer: L3
+    title: Cluster CPU and memory reservation
+    queries:
+      cpu: "avg:aws.ecs.cpureservation{$filter}"
+      memory: "avg:aws.ecs.memory_reservation{$filter}"
+    formulas:
+      - {formula: cpu, alias: CPU reserved %}
+      - {formula: memory, alias: memory reserved %}
+  - id: ECSCL-PANEL-002
+    layer: L3
+    title: Cluster CPU and memory utilization
+    queries:
+      cpu: "avg:aws.ecs.cpuutilization{$filter}"
+      memory: "avg:aws.ecs.memory_utilization{$filter}"
+    formulas:
+      - {formula: cpu, alias: CPU %}
+      - {formula: memory, alias: memory %}

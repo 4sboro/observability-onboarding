@@ -42,8 +42,8 @@ class GitHub:
         perms = r.json().get("permissions", {})
         if not perms.get("push"):
             return False, f"can read {self.repo} but cannot push branches (needed to open PRs)"
-        if perms.get("admin"):
-            return True, f"read and push OK on {self.repo} - note: token has admin, reduce it"
+        # GitHub reports the token owner's role on the repo here, not the token's own scopes,
+        # so a repo owner always shows admin. Keep the token itself limited to contents + PRs.
         return True, f"read and push OK on {self.repo}"
 
     def open_pr(self, base: str, branch: str, files: dict[str, str], title: str, body: str) -> str:
