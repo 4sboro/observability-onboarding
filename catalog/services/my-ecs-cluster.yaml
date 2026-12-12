@@ -1,0 +1,18 @@
+# Written by onboard wizard on 2026-12-12.
+id: my-ecs-cluster
+team: team-digital-cloud
+tier: 3
+env: dev
+origin: external
+service_type: null
+shadow_mode: true
+accounts:
+- account_id: '761018868177'
+  region: us-east-1
+identifier:
+  method: arns
+  value:
+  - arn:aws:ecs:us-east-1:761018868177:cluster/my-ecs-cluster
+resources:
+- arn: arn:aws:ecs:us-east-1:761018868177:cluster/my-ecs-cluster
+  resource_type: ecs_cluster

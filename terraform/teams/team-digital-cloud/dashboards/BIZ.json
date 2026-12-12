@@ -1,0 +1,15 @@
+{
+  "description": "Business KPIs the team emits as custom metrics. Never inferred from AWS resources. Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Digital Cloud \u00b7 Business Ops",
+  "widgets": [
+    {
+      "definition": {
+        "background_color": "yellow",
+        "content": "Business KPIs come from custom metrics the team emits. Add them to the service record under business_panels.",
+        "show_tick": false,
+        "type": "note"
+      }
+    }
+  ]
+}

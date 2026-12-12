@@ -1,0 +1,6 @@
+{
+  "description": "Application golden signals per service (traffic, errors, latency). Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Digital Cloud \u00b7 L2 App",
+  "widgets": []
+}

@@ -1,0 +1,76 @@
+{
+  "env": "dev",
+  "monitors": [
+    {
+      "critical": 85,
+      "critical_recovery": 75,
+      "evaluation_delay": 900,
+      "key": "ECSCL-TICKET-001-3acb0850",
+      "layer": "L3",
+      "message": "Cluster CPU reservation above 85% for 30 minutes; new tasks may fail to place.\n\nService: my-ecs-cluster | Team: Digital Cloud | Env: dev | Priority: P3\nResource: arn:aws:ecs:us-east-1:761018868177:cluster/my-ecs-cluster\nRunbook: https://wiki.example.com/runbooks/ECSCL-TICKET-001\nShadow mode: this alert notifies Slack only until it is promoted.\n\n@slack-digital-cloud-alerts",
+      "name": "[P3] my-ecs-cluster - ECS cluster cluster/my-ecs-cluster: CPU reservation high",
+      "notify_no_data": false,
+      "priority": 3,
+      "query": "avg(last_30m):avg:aws.ecs.cpureservation{clustername:my-ecs-cluster} > 85",
+      "tags": [
+        "service:my-ecs-cluster",
+        "team:team-digital-cloud",
+        "env:dev",
+        "priority:p3",
+        "rule_id:ecscl-ticket-001",
+        "layer:l3",
+        "resource_type:ecs_cluster",
+        "managed_by:onboard",
+        "shadow_mode:true"
+      ]
+    },
+    {
+      "critical": 85,
+      "critical_recovery": 75,
+      "evaluation_delay": 900,
+      "key": "ECSCL-TICKET-002-3acb0850",
+      "layer": "L3",
+      "message": "Cluster memory reservation above 85% for 30 minutes; new tasks may fail to place.\n\nService: my-ecs-cluster | Team: Digital Cloud | Env: dev | Priority: P3\nResource: arn:aws:ecs:us-east-1:761018868177:cluster/my-ecs-cluster\nRunbook: https://wiki.example.com/runbooks/ECSCL-TICKET-002\nShadow mode: this alert notifies Slack only until it is promoted.\n\n@slack-digital-cloud-alerts",
+      "name": "[P3] my-ecs-cluster - ECS cluster cluster/my-ecs-cluster: Memory reservation high",
+      "notify_no_data": false,
+      "priority": 3,
+      "query": "avg(last_30m):avg:aws.ecs.memory_reservation{clustername:my-ecs-cluster} > 85",
+      "tags": [
+        "service:my-ecs-cluster",
+        "team:team-digital-cloud",
+        "env:dev",
+        "priority:p3",
+        "rule_id:ecscl-ticket-002",
+        "layer:l3",
+        "resource_type:ecs_cluster",
+        "managed_by:onboard",
+        "shadow_mode:true"
+      ]
+    },
+    {
+      "critical": 80,
+      "critical_recovery": 70,
+      "evaluation_delay": 900,
+      "key": "ECSCL-TICKET-003-3acb0850",
+      "layer": "L3",
+      "message": "Cluster CPU utilization above 80% for 30 minutes.\n\nService: my-ecs-cluster | Team: Digital Cloud | Env: dev | Priority: P3\nResource: arn:aws:ecs:us-east-1:761018868177:cluster/my-ecs-cluster\nRunbook: https://wiki.example.com/runbooks/ECSCL-TICKET-003\nShadow mode: this alert notifies Slack only until it is promoted.\n\n@slack-digital-cloud-alerts",
+      "name": "[P3] my-ecs-cluster - ECS cluster cluster/my-ecs-cluster: CPU utilization high",
+      "notify_no_data": false,
+      "priority": 3,
+      "query": "avg(last_30m):avg:aws.ecs.cpuutilization{clustername:my-ecs-cluster} > 80",
+      "tags": [
+        "service:my-ecs-cluster",
+        "team:team-digital-cloud",
+        "env:dev",
+        "priority:p3",
+        "rule_id:ecscl-ticket-003",
+        "layer:l3",
+        "resource_type:ecs_cluster",
+        "managed_by:onboard",
+        "shadow_mode:true"
+      ]
+    }
+  ],
+  "service": "my-ecs-cluster",
+  "team": "team-digital-cloud"
+}
