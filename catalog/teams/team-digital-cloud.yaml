@@ -1,0 +1,7 @@
+id: team-digital-cloud
+name: Digital Cloud
+opsgenie_team: none
+slack_channel: '#digital-cloud-alerts'
+datadog_handles:
+  page: '@slack-digital-cloud-alerts'
+  notify: '@slack-digital-cloud-alerts'
