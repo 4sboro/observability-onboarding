@@ -8,6 +8,7 @@
   onboard generate TEAM                write Terraform inputs for a team
   onboard backtest SERVICE             approximate 30-day breach count per monitor
   onboard open-pr TEAM                 generate and open a PR in the monitoring repo
+  onboard wizard                       interactive: asks the 8 onboarding questions, then generates
 """
 
 from __future__ import annotations
@@ -265,6 +266,16 @@ def cmd_open_pr(args, cfg, catalog) -> int:
     return 0
 
 
+def cmd_wizard(args, cfg, catalog) -> int:
+    from .wizard import run
+
+    try:
+        return run(cfg, args.catalog, args.terraform)
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped. Nothing further was saved.")
+        return 130
+
+
 # --- parser -------------------------------------------------------------------
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="onboard", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -309,6 +320,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("service", help="service id or path to its YAML")
     s.add_argument("--days", type=int, default=30)
     s.set_defaults(func=cmd_backtest)
+
+    s = sub.add_parser("wizard", help="interactive onboarding (8 questions)")
+    s.set_defaults(func=cmd_wizard)
 
     s = sub.add_parser("open-pr", help="generate and open a PR")
     s.add_argument("team")

@@ -64,7 +64,20 @@ before trusting any generated monitor**: metric names and tag keys (`loadbalance
 `clustername`, `servicename`, `apiid`) follow Datadog's AWS integration naming but
 must be confirmed in your account. A failure means fixing one catalog record.
 
-## 4. Onboard a pilot service
+## 4. Onboard a service
+
+### The easy way: the wizard
+
+```bash
+onboard wizard
+```
+
+It asks the 8 questions (team, service, 1-Click or not, account, how to find the
+resources, review alerts, tag backfill, preview), then writes the service record,
+generates the Terraform files, and offers to open the PR. To try it without AWS,
+choose "By a list of ARNs" in step 5.
+
+### The same steps as separate commands
 
 ```bash
 # Built with 1-Click (tagged):
