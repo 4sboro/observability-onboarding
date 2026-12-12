@@ -11,6 +11,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_wizard_new_team_and_service_by_arns(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "catalog", tmp_path / "catalog")
+    for f in (tmp_path / "catalog" / "teams").glob("*.yaml"):
+        if f.stem != "team-example":
+            f.unlink()
+    for f in (tmp_path / "catalog" / "services").glob("*.yaml"):
+        if f.stem != "example-api":
+            f.unlink()
     shutil.copytree(ROOT / "terraform" / "templates", tmp_path / "terraform" / "templates")
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     monkeypatch.delenv("DD_API_KEY", raising=False)
