@@ -1,0 +1,127 @@
+id: alb
+name: Application Load Balancer
+aws_type: AWS::ElasticLoadBalancingV2::LoadBalancer
+cfn_type: AWS::ElasticLoadBalancingV2::LoadBalancer
+arn_from_physical: "{physical_id}"
+arn_pattern: '^arn:aws[a-z-]*:elasticloadbalancing:[a-z0-9-]+:\d{12}:loadbalancer/(?P<lb>app/[^/]+/[^/]+)$'
+created_by:
+  - create-internal-website
+  - create-internal-server-lb
+  - create-internal-static-website
+  - create-dotnet-web-app
+datadog:
+  namespace: aws.applicationelb
+  instance_filter: "loadbalancer:{lb}"
+  evaluation_delay: 900
+
+alerts:
+  - id: ALB-PAGE-001
+    name: 5xx ratio high
+    summary: More than 5% of requests through the load balancer return 5xx
+    layer: L2
+    priority: P1
+    signal: errors
+    time_aggregation: sum
+    window: 5m
+    expression: "(sum:aws.applicationelb.httpcode_elb_5xx{$filter}.as_count() + sum:aws.applicationelb.httpcode_target_5xx{$filter}.as_count()) / sum:aws.applicationelb.request_count{$filter}.as_count()"
+    comparator: ">"
+    threshold: 0.05
+    recovery_threshold: 0.02
+    default_on: true
+    notes: Add a minimum-traffic guard (100+ requests) before this pages on low-traffic services.
+
+  - id: ALB-PAGE-002
+    name: No healthy hosts
+    summary: No healthy targets behind the load balancer for 5 minutes
+    layer: L3
+    priority: P1
+    signal: availability
+    time_aggregation: max
+    window: 5m
+    expression: "min:aws.applicationelb.healthy_host_count{$filter}"
+    comparator: "<="
+    threshold: 0
+    default_on: true
+
+  - id: ALB-PAGE-003
+    name: p99 response time above SLO
+    summary: p99 target response time above 2 s for 10 minutes
+    layer: L2
+    priority: P2
+    signal: latency
+    time_aggregation: avg
+    window: 10m
+    expression: "avg:aws.applicationelb.target_response_time.p99{$filter}"
+    comparator: ">"
+    threshold: 2
+    recovery_threshold: 1.5
+    default_on: true
+    notes: Seconds. Set per service from its latency SLO.
+
+  - id: ALB-TICKET-001
+    name: Unhealthy hosts
+    summary: At least one unhealthy target for 15 minutes
+    layer: L3
+    priority: P3
+    signal: availability
+    time_aggregation: min
+    window: 15m
+    expression: "max:aws.applicationelb.un_healthy_host_count{$filter}"
+    comparator: ">"
+    threshold: 0
+    default_on: true
+
+  - id: ALB-TICKET-002
+    name: Target connection errors
+    summary: Load balancer failing to connect to targets
+    layer: L3
+    priority: P3
+    signal: errors
+    time_aggregation: sum
+    window: 15m
+    expression: "sum:aws.applicationelb.target_connection_error_count{$filter}.as_count()"
+    comparator: ">"
+    threshold: 0
+    default_on: true
+
+panels:
+  - id: ALB-PANEL-001
+    layer: L2
+    title: Requests
+    queries:
+      requests: "sum:aws.applicationelb.request_count{$filter}.as_count()"
+    formulas:
+      - formula: requests
+        alias: requests
+  - id: ALB-PANEL-002
+    layer: L2
+    title: 5xx ratio
+    queries:
+      elb5xx: "sum:aws.applicationelb.httpcode_elb_5xx{$filter}.as_count()"
+      target5xx: "sum:aws.applicationelb.httpcode_target_5xx{$filter}.as_count()"
+      requests: "sum:aws.applicationelb.request_count{$filter}.as_count()"
+    formulas:
+      - formula: (elb5xx + target5xx) / requests * 100
+        alias: 5xx %
+  - id: ALB-PANEL-003
+    layer: L2
+    title: Target response time
+    queries:
+      p95: "avg:aws.applicationelb.target_response_time.p95{$filter}"
+      p99: "avg:aws.applicationelb.target_response_time.p99{$filter}"
+    formulas:
+      - formula: p95
+        alias: p95 (s)
+      - formula: p99
+        alias: p99 (s)
+  - id: ALB-PANEL-004
+    layer: L3
+    title: Target health
+    queries:
+      healthy: "min:aws.applicationelb.healthy_host_count{$filter}"
+      unhealthy: "max:aws.applicationelb.un_healthy_host_count{$filter}"
+    formulas:
+      - formula: healthy
+        alias: healthy
+      - formula: unhealthy
+        alias: unhealthy

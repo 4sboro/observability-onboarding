@@ -1,0 +1,214 @@
+{
+  "description": "Application golden signals per service (traffic, errors, latency). Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Example Team \u00b7 L2 App",
+  "widgets": [
+    {
+      "definition": {
+        "layout_type": "ordered",
+        "title": "example-api (prod)",
+        "type": "group",
+        "widgets": [
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "requests",
+                      "formula": "requests"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "requests",
+                      "query": "sum:aws.apigateway.count{apiid:a1b2c3d4e5}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "API Gateway HTTP API (v2) apis/a1b2c3d4e5: API requests",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "5xx %",
+                      "formula": "e5xx / requests * 100"
+                    },
+                    {
+                      "alias": "4xx %",
+                      "formula": "e4xx / requests * 100"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "e5xx",
+                      "query": "sum:aws.apigateway.5xx{apiid:a1b2c3d4e5}.as_count()"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "e4xx",
+                      "query": "sum:aws.apigateway.4xx{apiid:a1b2c3d4e5}.as_count()"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "requests",
+                      "query": "sum:aws.apigateway.count{apiid:a1b2c3d4e5}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "API Gateway HTTP API (v2) apis/a1b2c3d4e5: API error ratios",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "p99 latency (ms)",
+                      "formula": "p99"
+                    },
+                    {
+                      "alias": "integration latency avg (ms)",
+                      "formula": "integration"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "p99",
+                      "query": "avg:aws.apigateway.latency.p99{apiid:a1b2c3d4e5}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "integration",
+                      "query": "avg:aws.apigateway.integration_latency{apiid:a1b2c3d4e5}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "API Gateway HTTP API (v2) apis/a1b2c3d4e5: API latency",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "requests",
+                      "formula": "requests"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "requests",
+                      "query": "sum:aws.applicationelb.request_count{loadbalancer:app/example-api/50dc6c495c0c9188}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "Application Load Balancer example-api/50dc6c495c0c9188: Requests",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "5xx %",
+                      "formula": "(elb5xx + target5xx) / requests * 100"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "elb5xx",
+                      "query": "sum:aws.applicationelb.httpcode_elb_5xx{loadbalancer:app/example-api/50dc6c495c0c9188}.as_count()"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "target5xx",
+                      "query": "sum:aws.applicationelb.httpcode_target_5xx{loadbalancer:app/example-api/50dc6c495c0c9188}.as_count()"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "requests",
+                      "query": "sum:aws.applicationelb.request_count{loadbalancer:app/example-api/50dc6c495c0c9188}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "Application Load Balancer example-api/50dc6c495c0c9188: 5xx ratio",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "p95 (s)",
+                      "formula": "p95"
+                    },
+                    {
+                      "alias": "p99 (s)",
+                      "formula": "p99"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "p95",
+                      "query": "avg:aws.applicationelb.target_response_time.p95{loadbalancer:app/example-api/50dc6c495c0c9188}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "p99",
+                      "query": "avg:aws.applicationelb.target_response_time.p99{loadbalancer:app/example-api/50dc6c495c0c9188}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "Application Load Balancer example-api/50dc6c495c0c9188: Target response time",
+              "type": "timeseries"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

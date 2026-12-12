@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "opsgenie_team", "slack_channel", "datadog_handles"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^team-[a-z0-9-]+$"},
+    "name": {"type": "string"},
+    "opsgenie_team": {"type": "string", "description": "Team name exactly as in OpsGenie"},
+    "slack_channel": {"type": "string", "pattern": "^#[a-z0-9-_]+$"},
+    "datadog_handles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "notify"],
+      "properties": {
+        "page": {"type": "string", "pattern": "^@", "description": "Handle for P1/P2, e.g. @opsgenie-payments"},
+        "notify": {"type": "string", "pattern": "^@", "description": "Handle for P3 and shadow mode, e.g. @slack-payments-alerts"},
+        "ticket": {"type": "string", "pattern": "^@", "description": "Optional ticket handle for P3, e.g. @jira-payments"}
+      }
+    }
+  }
+}

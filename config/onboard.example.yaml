@@ -1,0 +1,26 @@
+# Copy to config/onboard.yaml and fill in. No secrets here:
+#   DD_API_KEY, DD_APP_KEY, GITHUB_TOKEN, OPSGENIE_API_KEY come from environment variables.
+#   AWS: run with credentials for the platform (hub) account that may assume the read-only role.
+
+datadog:
+  site: datadoghq.com          # or datadoghq.eu, us3.datadoghq.com, us5.datadoghq.com ...
+
+github:
+  repo: your-org/observability-monitoring
+  base_branch: main
+
+opsgenie:
+  api_url: https://api.opsgenie.com   # https://api.eu.opsgenie.com for EU accounts
+
+runbook_base_url: https://wiki.example.com/runbooks
+
+aws:
+  role_name: ObservabilityReadOnly    # created by terraform/iam/observability_readonly_role
+  accounts:
+    - id: "111111111111"
+      name: prod-payments
+      regions: [us-east-1]
+    - id: "222222222222"
+      name: staging-shared
+      regions: [us-east-1, us-west-2]
+      # role_arn: arn:aws:iam::222222222222:role/SomeOtherName   # only if the name differs

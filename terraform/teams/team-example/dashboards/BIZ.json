@@ -1,0 +1,50 @@
+{
+  "description": "Business KPIs the team emits as custom metrics. Never inferred from AWS resources. Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Example Team \u00b7 Business Ops",
+  "widgets": [
+    {
+      "definition": {
+        "background_color": "yellow",
+        "content": "Business KPIs come from custom metrics the team emits. Add them to the service record under business_panels.",
+        "show_tick": false,
+        "type": "note"
+      }
+    },
+    {
+      "definition": {
+        "layout_type": "ordered",
+        "title": "example-api (prod)",
+        "type": "group",
+        "widgets": [
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "Orders per minute",
+                      "formula": "q"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "q",
+                      "query": "sum:example.orders.created{env:prod}.as_count()"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "Orders per minute",
+              "type": "timeseries"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+name: onboard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  catalog-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Validate catalog
+        run: onboard validate-catalog
+      - name: Unit tests
+        run: pytest -q
+      - name: Generated files are up to date
+        # Regenerates every team and fails if the committed files differ.
+        run: |
+          for team in $(ls catalog/teams | sed 's/\.yaml$//'); do onboard generate "$team"; done
+          git diff --exit-code -- terraform/teams || (echo "Run 'onboard generate <team>' and commit the result" && exit 1)
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive terraform
+      - name: Validate module and every team root
+        run: |
+          for dir in terraform/modules/service_monitoring terraform/teams/*/; do
+            [ -f "$dir/main.tf" ] || continue
+            echo "== $dir"; terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+            terraform -chdir="$dir" validate
+          done
+
+  # Plan on PRs and apply on main need a remote backend and Datadog keys.
+  # Enable these once the backend is configured in each team's main.tf.
+  plan:
+    if: github.event_name == 'pull_request' && vars.ONBOARD_PLAN_ENABLED == 'true'
+    needs: [catalog-and-tests, terraform-validate]
+    runs-on: ubuntu-latest
+    env:
+      DD_API_KEY: ${{ secrets.DD_API_KEY }}
+      DD_APP_KEY: ${{ secrets.DD_APP_KEY_READ }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Plan changed teams
+        run: |
+          for dir in $(git diff --name-only origin/${{ github.base_ref }}... -- terraform/teams | cut -d/ -f1-3 | sort -u); do
+            echo "== $dir"; terraform -chdir="$dir" init -input=false && terraform -chdir="$dir" plan -no-color -input=false
+          done
+
+  apply:
+    if: github.event_name == 'push' && vars.ONBOARD_APPLY_ENABLED == 'true'
+    needs: [catalog-and-tests, terraform-validate]
+    runs-on: ubuntu-latest
+    environment: datadog-production   # require approval in GitHub environment settings
+    env:
+      DD_API_KEY: ${{ secrets.DD_API_KEY }}
+      DD_APP_KEY: ${{ secrets.DD_APP_KEY_WRITE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: hashicorp/setup-terraform@v3
+      - name: Apply changed teams
+        run: |
+          for dir in $(git diff --name-only HEAD~1 -- terraform/teams | cut -d/ -f1-3 | sort -u); do
+            echo "== $dir"; terraform -chdir="$dir" init -input=false && terraform -chdir="$dir" apply -auto-approve -input=false
+          done

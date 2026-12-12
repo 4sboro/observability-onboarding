@@ -1,0 +1,3 @@
+id: BIZ
+title_template: "{team_name} · Business Ops"
+description: Business KPIs the team emits as custom metrics. Never inferred from AWS resources. Managed by onboard; do not edit in the UI.

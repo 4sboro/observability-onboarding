@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dashboard layer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title_template", "description"],
+  "properties": {
+    "id": {"enum": ["BIZ", "L2", "L3"]},
+    "title_template": {"type": "string", "description": "Python format string; {team_name} is available"},
+    "description": {"type": "string"}
+  }
+}

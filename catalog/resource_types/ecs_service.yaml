@@ -1,0 +1,81 @@
+id: ecs_service
+name: ECS service
+aws_type: AWS::ECS::Service
+cfn_type: AWS::ECS::Service
+arn_from_physical: "{physical_id}"
+arn_pattern: '^arn:aws[a-z-]*:ecs:[a-z0-9-]+:\d{12}:service/(?P<cluster>[^/]+)/(?P<service>[^/]+)$'
+created_by:
+  - create-api
+  - create-internal-website
+  - setup-api
+datadog:
+  namespace: aws.ecs
+  instance_filter: "clustername:{cluster},servicename:{service}"
+  evaluation_delay: 900
+
+alerts:
+  - id: ECS-PAGE-001
+    name: Running tasks below desired
+    summary: Fewer tasks running than desired for 10 minutes; ECS has not recovered on its own
+    layer: L3
+    priority: P1
+    signal: availability
+    time_aggregation: max
+    window: 10m
+    expression: "min:aws.ecs.service.running{$filter} - max:aws.ecs.service.desired{$filter}"
+    comparator: "<"
+    threshold: 0
+    default_on: true
+    notes: Uses max over the window, so it fires only if tasks stayed below desired for the whole 10 minutes. Task replacement alone never pages.
+
+  - id: ECS-TICKET-001
+    name: CPU high
+    summary: Service CPU above 80% for 15 minutes
+    layer: L3
+    priority: P3
+    signal: saturation
+    time_aggregation: avg
+    window: 15m
+    expression: "avg:aws.ecs.service.cpuutilization{$filter}"
+    comparator: ">"
+    threshold: 80
+    recovery_threshold: 70
+    default_on: true
+
+  - id: ECS-TICKET-002
+    name: Memory high
+    summary: Service memory above 80% for 15 minutes
+    layer: L3
+    priority: P3
+    signal: saturation
+    time_aggregation: avg
+    window: 15m
+    expression: "avg:aws.ecs.service.memory_utilization{$filter}"
+    comparator: ">"
+    threshold: 80
+    recovery_threshold: 70
+    default_on: true
+
+panels:
+  - id: ECS-PANEL-001
+    layer: L3
+    title: Running vs desired tasks
+    queries:
+      running: "min:aws.ecs.service.running{$filter}"
+      desired: "max:aws.ecs.service.desired{$filter}"
+    formulas:
+      - formula: running
+        alias: running
+      - formula: desired
+        alias: desired
+  - id: ECS-PANEL-002
+    layer: L3
+    title: CPU and memory
+    queries:
+      cpu: "avg:aws.ecs.service.cpuutilization{$filter}"
+      memory: "avg:aws.ecs.service.memory_utilization{$filter}"
+    formulas:
+      - formula: cpu
+        alias: CPU %
+      - formula: memory
+        alias: memory %

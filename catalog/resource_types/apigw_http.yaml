@@ -1,0 +1,92 @@
+id: apigw_http
+name: API Gateway HTTP API (v2)
+aws_type: AWS::ApiGatewayV2::Api
+cfn_type: AWS::ApiGatewayV2::Api
+arn_from_physical: "arn:aws:apigateway:{region}::/apis/{physical_id}"
+arn_pattern: '^arn:aws[a-z-]*:apigateway:[a-z0-9-]+::/apis/(?P<apiid>[a-z0-9]+)$'
+created_by:
+  - create-api
+  - create-two-way-text
+  - setup-api
+datadog:
+  namespace: aws.apigateway
+  instance_filter: "apiid:{apiid}"
+  evaluation_delay: 900
+
+alerts:
+  - id: APIGW2-PAGE-001
+    name: 5xx ratio high
+    summary: More than 5% of API requests return 5xx
+    layer: L2
+    priority: P1
+    signal: errors
+    time_aggregation: sum
+    window: 5m
+    expression: "sum:aws.apigateway.5xx{$filter}.as_count() / sum:aws.apigateway.count{$filter}.as_count()"
+    comparator: ">"
+    threshold: 0.05
+    recovery_threshold: 0.02
+    default_on: true
+
+  - id: APIGW2-PAGE-002
+    name: p99 latency above SLO
+    summary: p99 API latency above 2000 ms for 10 minutes
+    layer: L2
+    priority: P2
+    signal: latency
+    time_aggregation: avg
+    window: 10m
+    expression: "avg:aws.apigateway.latency.p99{$filter}"
+    comparator: ">"
+    threshold: 2000
+    recovery_threshold: 1500
+    default_on: true
+    notes: Milliseconds. Set per service from its latency SLO.
+
+  - id: APIGW2-TICKET-001
+    name: 4xx ratio high
+    summary: More than 20% of API requests return 4xx for 15 minutes
+    layer: L2
+    priority: P3
+    signal: errors
+    time_aggregation: sum
+    window: 15m
+    expression: "sum:aws.apigateway.4xx{$filter}.as_count() / sum:aws.apigateway.count{$filter}.as_count()"
+    comparator: ">"
+    threshold: 0.2
+    recovery_threshold: 0.1
+    default_on: false
+    notes: Off by default. Client errors rarely need action; switch on per service.
+
+panels:
+  - id: APIGW2-PANEL-001
+    layer: L2
+    title: API requests
+    queries:
+      requests: "sum:aws.apigateway.count{$filter}.as_count()"
+    formulas:
+      - formula: requests
+        alias: requests
+  - id: APIGW2-PANEL-002
+    layer: L2
+    title: API error ratios
+    queries:
+      e5xx: "sum:aws.apigateway.5xx{$filter}.as_count()"
+      e4xx: "sum:aws.apigateway.4xx{$filter}.as_count()"
+      requests: "sum:aws.apigateway.count{$filter}.as_count()"
+    formulas:
+      - formula: e5xx / requests * 100
+        alias: 5xx %
+      - formula: e4xx / requests * 100
+        alias: 4xx %
+  - id: APIGW2-PANEL-003
+    layer: L2
+    title: API latency
+    queries:
+      p99: "avg:aws.apigateway.latency.p99{$filter}"
+      integration: "avg:aws.apigateway.integration_latency{$filter}"
+    formulas:
+      - formula: p99
+        alias: p99 latency (ms)
+      - formula: integration
+        alias: integration latency avg (ms)

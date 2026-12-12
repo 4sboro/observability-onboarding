@@ -1,0 +1,7 @@
+id: team-example
+name: Example Team
+opsgenie_team: Example Team
+slack_channel: "#example-alerts"
+datadog_handles:
+  page: "@opsgenie-example-team"
+  notify: "@slack-example-alerts"

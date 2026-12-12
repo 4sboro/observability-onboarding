@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Service",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "team", "tier", "env", "origin", "accounts", "identifier", "resources"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "team": {"type": "string", "pattern": "^team-[a-z0-9-]+$"},
+    "tier": {"enum": [1, 2, 3]},
+    "env": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "origin": {"enum": ["one_click", "external"]},
+    "service_type": {"type": ["string", "null"], "description": "1-Click workflow, when origin is one_click"},
+    "shadow_mode": {"type": "boolean", "description": "True for the first 2 weeks: every alert goes to the notify handle only"},
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["account_id", "region"],
+        "properties": {
+          "account_id": {"type": "string", "pattern": "^[0-9]{12}$"},
+          "region": {"type": "string"}
+        }
+      }
+    },
+    "identifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "value"],
+      "properties": {
+        "method": {"enum": ["tag", "stack", "prefix", "arns"]},
+        "key": {"type": "string", "description": "Tag key, when method is tag"},
+        "value": {"description": "Tag value, stack name, name prefix, or list of ARNs"}
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["arn", "resource_type"],
+        "properties": {
+          "arn": {"type": "string"},
+          "resource_type": {"type": "string"}
+        }
+      }
+    },
+    "unmatched": {"type": "array", "items": {"type": "string"}, "description": "ARNs found but not covered by the catalog: catalog gaps"},
+    "enabled_rules": {"type": "array", "items": {"type": "string"}, "description": "Optional (default_on: false) rules switched on"},
+    "disabled_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {"id": {"type": "string"}, "reason": {"type": "string", "minLength": 10}}
+      }
+    },
+    "business_panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "query"],
+        "properties": {"title": {"type": "string"}, "query": {"type": "string"}}
+      }
+    }
+  }
+}

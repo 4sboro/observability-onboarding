@@ -1,0 +1,121 @@
+{
+  "description": "Infrastructure health and saturation per service. Managed by onboard; do not edit in the UI.",
+  "layout_type": "ordered",
+  "title": "Example Team \u00b7 L3 Infra",
+  "widgets": [
+    {
+      "definition": {
+        "layout_type": "ordered",
+        "title": "example-api (prod)",
+        "type": "group",
+        "widgets": [
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "running",
+                      "formula": "running"
+                    },
+                    {
+                      "alias": "desired",
+                      "formula": "desired"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "running",
+                      "query": "min:aws.ecs.service.running{clustername:shared-cluster,servicename:example-api}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "desired",
+                      "query": "max:aws.ecs.service.desired{clustername:shared-cluster,servicename:example-api}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "ECS service shared-cluster/example-api: Running vs desired tasks",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "CPU %",
+                      "formula": "cpu"
+                    },
+                    {
+                      "alias": "memory %",
+                      "formula": "memory"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "cpu",
+                      "query": "avg:aws.ecs.service.cpuutilization{clustername:shared-cluster,servicename:example-api}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "memory",
+                      "query": "avg:aws.ecs.service.memory_utilization{clustername:shared-cluster,servicename:example-api}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "ECS service shared-cluster/example-api: CPU and memory",
+              "type": "timeseries"
+            }
+          },
+          {
+            "definition": {
+              "requests": [
+                {
+                  "display_type": "line",
+                  "formulas": [
+                    {
+                      "alias": "healthy",
+                      "formula": "healthy"
+                    },
+                    {
+                      "alias": "unhealthy",
+                      "formula": "unhealthy"
+                    }
+                  ],
+                  "queries": [
+                    {
+                      "data_source": "metrics",
+                      "name": "healthy",
+                      "query": "min:aws.applicationelb.healthy_host_count{loadbalancer:app/example-api/50dc6c495c0c9188}"
+                    },
+                    {
+                      "data_source": "metrics",
+                      "name": "unhealthy",
+                      "query": "max:aws.applicationelb.un_healthy_host_count{loadbalancer:app/example-api/50dc6c495c0c9188}"
+                    }
+                  ],
+                  "response_format": "timeseries"
+                }
+              ],
+              "show_legend": true,
+              "title": "Application Load Balancer example-api/50dc6c495c0c9188: Target health",
+              "type": "timeseries"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

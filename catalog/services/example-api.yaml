@@ -1,0 +1,31 @@
+# Example service record, as `onboard discover --write` produces it.
+# Replace the ARNs with a real pilot service before generating.
+id: example-api
+team: team-example
+tier: 1
+env: prod
+origin: one_click
+service_type: create-api
+shadow_mode: true
+accounts:
+  - account_id: "111111111111"
+    region: us-east-1
+identifier:
+  method: tag
+  key: service
+  value: example-api
+resources:
+  - arn: arn:aws:elasticloadbalancing:us-east-1:111111111111:loadbalancer/app/example-api/50dc6c495c0c9188
+    resource_type: alb
+  - arn: arn:aws:ecs:us-east-1:111111111111:service/shared-cluster/example-api
+    resource_type: ecs_service
+  - arn: arn:aws:apigateway:us-east-1::/apis/a1b2c3d4e5
+    resource_type: apigw_http
+unmatched:
+  - arn:aws:route53:::healthcheck/abcd1234
+disabled_rules:
+  - id: ALB-TICKET-002
+    reason: Example only - connection errors already covered by the service's own synthetic check
+business_panels:
+  - title: Orders per minute
+    query: "sum:example.orders.created{env:prod}.as_count()"

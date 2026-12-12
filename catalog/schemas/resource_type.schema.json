@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resource type",
+  "description": "One AWS resource type: how to recognise it and which alerts and panels it gets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "aws_type", "arn_pattern", "datadog", "alerts", "panels"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "aws_type": {"type": "string", "description": "CloudFormation-style type, e.g. AWS::ElasticLoadBalancingV2::LoadBalancer"},
+    "cfn_type": {"type": "string", "description": "Type as it appears in CloudFormation stack resources, for stack-based discovery"},
+    "arn_from_physical": {"type": "string", "description": "Template turning a stack PhysicalResourceId into an ARN. Placeholders: {physical_id}, {region}, {account_id}"},
+    "arn_pattern": {"type": "string", "description": "Regex with named groups; the groups fill datadog.instance_filter"},
+    "created_by": {"type": "array", "items": {"type": "string"}, "description": "1-Click workflows that create it. Informational only."},
+    "datadog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "instance_filter"],
+      "properties": {
+        "namespace": {"type": "string"},
+        "instance_filter": {"type": "string", "description": "Datadog tag filter for one resource, using arn_pattern groups, e.g. loadbalancer:{lb}"},
+        "evaluation_delay": {"type": "integer", "minimum": 0, "description": "Seconds. 900 for metrics collected by the AWS integration's polling."}
+      }
+    },
+    "alerts": {"type": "array", "items": {"$ref": "#/$defs/alert"}},
+    "panels": {"type": "array", "items": {"$ref": "#/$defs/panel"}}
+  },
+  "$defs": {
+    "alert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "summary", "layer", "priority", "signal", "time_aggregation", "window", "expression", "comparator", "threshold", "default_on"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9]+-[A-Z]+-[0-9]{3}$"},
+        "name": {"type": "string"},
+        "summary": {"type": "string", "description": "One line: what is broken, for whom"},
+        "layer": {"enum": ["BIZ", "L2", "L3"]},
+        "priority": {"enum": ["P1", "P2", "P3", "P4"]},
+        "signal": {"enum": ["traffic", "errors", "latency", "saturation", "availability"]},
+        "time_aggregation": {"enum": ["avg", "sum", "min", "max"]},
+        "window": {"type": "string", "pattern": "^[0-9]+[mh]$"},
+        "expression": {"type": "string", "description": "Datadog metric expression; $filter is replaced by the resource's instance filter"},
+        "comparator": {"enum": [">", ">=", "<", "<="]},
+        "threshold": {"type": "number"},
+        "recovery_threshold": {"type": "number"},
+        "notify_no_data": {"type": "boolean"},
+        "default_on": {"type": "boolean"},
+        "runbook": {"type": "string", "description": "Runbook path, appended to runbook_base_url. Defaults to the alert id."},
+        "notes": {"type": "string"}
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "layer", "title", "queries", "formulas"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9]+-PANEL-[0-9]{3}$"},
+        "layer": {"enum": ["BIZ", "L2", "L3"]},
+        "title": {"type": "string"},
+        "queries": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "string"},
+          "description": "name -> Datadog metric query using $filter"
+        },
+        "formulas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["formula"],
+            "properties": {"formula": {"type": "string"}, "alias": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}
